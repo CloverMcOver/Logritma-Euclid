@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPB, KPK & Algoritma Euclid - Sebuah Perjalanan Geometris</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.0.19/index.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/index.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: #faf7f2;
+        }
+        .serif { font-family: 'Playfair Display', serif; }
+        .greek-pattern {
+            background-image: 
+                linear-gradient(45deg, rgba(180, 140, 80, 0.05) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(180, 140, 80, 0.05) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(180, 140, 80, 0.05) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(180, 140, 80, 0.05) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        .parchment {
+            background: linear-gradient(135deg, #f5ecd7 0%, #ebe0c4 100%);
+            border: 1px solid rgba(180, 140, 80, 0.3);
+        }
+        .gold-accent {
+            background: linear-gradient(135deg, #b48c50 0%, #d4a85a 50%, #b48c50 100%);
+        }
+        .step-card {
+            transition: all 0.4s ease;
+        }
+        .step-card.active {
+            transform: translateX(8px);
+            box-shadow: 0 10px 25px rgba(180, 140, 80, 0.2);
+        }
+        .fade-up {
+            animation: fadeUp 0.8s ease-out;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .quote-mark {
+            font-family: 'Playfair Display', serif;
+            font-size: 6rem;
+            line-height: 1;
+            color: rgba(180, 140, 80, 0.3);
+        }
+        canvas {
+            image-rendering: crisp-edges;
+        }
+        .scroll-hint {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+        .meander-border {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #b48c50 0px,
+                #b48c50 20px,
+                transparent 20px,
+                transparent 25px
+            );
+            height: 4px;
+        }
+        .lamp {
+            transition: all 0.2s ease;
+        }
+        .lamp.on {
+            box-shadow: 0 0 40px 15px rgba(250, 204, 21, 0.6);
+            background: radial-gradient(circle, #fef08a 0%, #eab308 100%);
+        }
+        .lamp.off {
+            background: radial-gradient(circle, #4b5563 0%, #1f2937 100%);
+            box-shadow: none;
+        }
+        .multiple-dot {
+            transition: all 0.3s ease;
+        }
+        .multiple-dot.highlight {
+            transform: scale(1.5);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center greek-pattern overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#faf7f2]"></div>
+        <div class="relative z-10 text-center px-6 max-w-5xl mx-auto fade-up">
+            <div class="inline-block mb-6">
+                <div class="meander-border w-32 mx-auto mb-4"></div>
+                <p class="text-sm tracking-[0.3em] text-amber-700 uppercase">Sebuah Perjalanan Geometris</p>
+            </div>
+            <h1 class="serif text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+                FPB, KPK & <span class="italic text-amber-700">Euclid</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-600 mb-4 serif italic">
+                "Dua lampu jalan berkedip. Lampu A setiap 6 detik, Lampu B setiap 8 detik.<br>
+                Kapan mereka berkedip bersamaan?"
+            </p>
+            <p class="text-base md:text-lg text-gray-500 max-w-2xl mx-auto mb-12">
+                Tiga ratus tahun sebelum Masehi, di perpustakaan Alexandria, seorang matematikawan 
+                memikirkan FPB dan KPK bukan sebagai angka, melainkan sebagai 
+                <span class="font-semibold text-amber-700">bentuk, ubin, dan ritme</span>.
+            </p>
+            <div class="scroll-hint text-amber-700">
+                <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+                <p class="text-xs mt-2 tracking-widest">GULIR KE BAWAH</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 1: Euclid's Vision of FPB -->
+    <section class="py-20 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <p class="text-sm tracking-[0.3em] text-amber-700 uppercase mb-4">Bagian I</p>
+                    <h2 class="serif text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                        Bagaimana Euclid<br>
+                        <span class="italic text-amber-700">Melihat FPB?</span>
+                    </h2>
+                    <p class="text-gray-600 text-lg leading-relaxed mb-4">
+                        Hari ini, ketika kita memikirkan FPB, kita memikirkan <span class="font-semibold">angka</span>: 
+                        faktorisasi prima, pohon faktor, daftar pembagi.
+                    </p>
+                    <p class="text-gray-600 text-lg leading-relaxed mb-4">
+                        Tetapi Euclid, dalam <span class="italic">Elements</span> (Buku VII, Proposisi 2), 
+                        berpikir sebagai <span class="font-semibold text-amber-700">geometer</span>. 
+                        Bilangan adalah <span class="italic">panjang garis</span>. Perkalian adalah <span class="italic">luas persegi panjang</span>.
+                    </p>
+                    <p class="text-gray-600 text-lg leading-relaxed">
+                        Jadi pertanyaannya bukan "apa angka terbesar yang membagi 48 dan 18?", 
+                        melainkan:
+                    </p>
+                </div>
+                <div class="parchment p-8 rounded-lg shadow-lg">
+                    <div class="quote-mark">"</div>
+                    <p class="serif text-xl italic text-gray-800 -mt-8 mb-4">
+                        Persegi <strong>terbesar</strong> apa yang dapat digunakan untuk 
+                        <strong>menutupi seluruh</strong> persegi panjang 48 × 18, 
+                        tanpa memotong, tanpa sisa?
+                    </p>
+                    <div class="quote-mark text-right">"</div>
+                    <p class="text-center text-sm text-amber-700 tracking-widest mt-4">— PERTANYAAN EUCLID</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: The Geometric Process (Antanairesis) -->
+    <section class="py-20 px-6 bg-gradient-to-b from-[#faf7f2] to-[#f0e8d5]">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-sm tracking-[0.3em] text-amber-700 uppercase mb-4">Bagian II</p>
+                <h2 class="serif text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Proses <span class="italic text-amber-700">Antanairesis</span>
+                </h2>
+                <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                    Euclid menyebutnya <span class="italic">antanairesis</span> — "pengurangan berulang". 
+                    Ia memotong persegi panjang dengan persegi-persegi terbesar yang muat, 
+                    lalu mengulangi proses yang sama pada sisa yang tersisa.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xl p-8 mb-8">
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <div class="flex-1">
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg p-4">
+                            <canvas id="euclidCanvas" width="600" height="400" class="w-full bg-white rounded"></canvas>
+                        </div>
+                        <div class="flex gap-3 mt-4">
+                            <button id="prevBtn" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition disabled:opacity-40" disabled>
+                                ← Sebelumnya
+                            </button>
+                            <button id="nextBtn" class="flex-1 gold-accent text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                Langkah Berikutnya →
+                            </button>
+                            <button id="resetBtn" class="flex-1 bg-gray-800 text-white py-3 rounded-lg font-semibold hover:bg-gray-900 transition">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:w-96">
+                        <h3 class="serif text-2xl font-bold text-gray-900 mb-4">Langkah-langkah</h3>
+                        <div id="stepsContainer" class="space-y-3 max-h-[450px] overflow-y-auto pr-2">
+                            <div class="step-card parchment p-4 rounded-lg">
+                                <p class="text-gray-600 text-sm">Klik "Langkah Berikutnya" untuk memulai proses Euclid pada persegi panjang <strong>48 × 18</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h3 class="serif text-2xl font-bold text-gray-900 mb-4 text-center">Coba Bilangan Anda Sendiri</h3>
+                <div class="grid md:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-sm text-gray-600 mb-2">Bilangan a</label>
+                        <input type="number" id="customA" value="48" min="1" max="200" 
+                               class="w-full px-4 py-3 border-2 border-amber-200 rounded-lg focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-600 mb-2">Bilangan b</label>
+                        <input type="number" id="customB" value="18" min="1" max="200" 
+                               class="w-full px-4 py-3 border-2 border-amber-200 rounded-lg focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <button id="customBtn" class="gold-accent text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                        Mulai Proses Euclid
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Tiling Concept (FPB) -->
+    <section class="py-20 px-6 bg-[#f0e8d5]">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-sm tracking-[0.3em] text-amber-700 uppercase mb-4">Bagian III</p>
+                <h2 class="serif text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Dari Alexandria ke <span class="italic text-amber-700">Konsep Ubin Modern</span>
+                </h2>
+                <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                    Proses geometris Euclid inilah yang kemudian kita kenal sebagai <span class="font-semibold">Konsep Ubin (Tiling)</span> — 
+                    cara elegan untuk memahami FPB secara visual.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="w-16 h-16 gold-accent rounded-full flex items-center justify-center text-white text-2xl font-bold mb-4 serif">1</div>
+                    <h3 class="serif text-xl font-bold mb-2">Pertanyaan Euclid</h3>
+                    <p class="text-gray-600 text-sm">"Persegi terbesar apa yang menutupi persegi panjang a × b tanpa sisa?"</p>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="w-16 h-16 gold-accent rounded-full flex items-center justify-center text-white text-2xl font-bold mb-4 serif">2</div>
+                    <h3 class="serif text-xl font-bold mb-2">Proses Pemotongan</h3>
+                    <p class="text-gray-600 text-sm">Potong dengan persegi terbesar yang muat, ulangi pada sisanya. Ini adalah Algoritma Euclid.</p>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="w-16 h-16 gold-accent rounded-full flex items-center justify-center text-white text-2xl font-bold mb-4 serif">3</div>
+                    <h3 class="serif text-xl font-bold mb-2">Hasil: Ubin Terbesar</h3>
+                    <p class="text-gray-600 text-sm">Persegi terakhir yang tersisa adalah FPB — ubin terbesar yang dapat menutupi seluruh lantai.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xl p-8">
+                <h3 class="serif text-2xl font-bold text-gray-900 mb-6 text-center">Simulasi Konsep Ubin</h3>
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <div class="flex-1">
+                        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4">
+                            <canvas id="tilingCanvas" width="600" height="400" class="w-full bg-white rounded"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:w-80 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Ukuran Ubin</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-xs text-gray-500">Lebar</label>
+                                    <input type="number" id="tileW" value="6" min="1" max="20" 
+                                           class="w-full px-3 py-2 border-2 border-blue-200 rounded focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-500">Tinggi</label>
+                                    <input type="number" id="tileH" value="4" min="1" max="20" 
+                                           class="w-full px-3 py-2 border-2 border-blue-200 rounded focus:border-blue-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Ukuran Lantai</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-xs text-gray-500">Lebar</label>
+                                    <input type="number" id="floorW" value="12" min="1" max="40" 
+                                           class="w-full px-3 py-2 border-2 border-blue-200 rounded focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-500">Tinggi</label>
+                                    <input type="number" id="floorH" value="8" min="1" max="40" 
+                                           class="w-full px-3 py-2 border-2 border-blue-200 rounded focus:border-blue-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                        <button id="tileBtn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                            Pasang Ubin
+                        </button>
+                        <div id="tileResult" class="parchment p-4 rounded-lg">
+                            <p class="text-sm text-gray-700"><strong>Analisis:</strong> Atur ukuran ubin dan lantai, lalu klik "Pasang Ubin".</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: KPK - The Rhythm of Multiples -->
+    <section class="py-20 px-6 bg-gradient-to-b from-[#f0e8d5] to-[#faf7f2]">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-sm tracking-[0.3em] text-amber-700 uppercase mb-4">Bagian IV</p>
+                <h2 class="serif text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Dan Bagaimana dengan <span class="italic text-amber-700">KPK?</span>
+                </h2>
+                <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                    Jika FPB adalah tentang <span class="font-semibold">ubin terbesar</span>, 
+                    maka KPK adalah tentang <span class="font-semibold">ritme terkecil yang bertemu</span>.
+                </p>
+            </div>
+
+            <!-- Lamp Blinking Visualization -->
+            <div class="bg-white rounded-2xl shadow-2xl p-8 mb-8">
+                <h3 class="serif text-2xl font-bold text-gray-900 mb-2 text-center">🚦 Soal Pemantik: Dua Lampu Berkedip</h3>
+                <p class="text-center text-gray-600 mb-6">Lampu A berkedip setiap <span class="font-bold text-blue-600">6 detik</span>, Lampu B setiap <span class="font-bold text-red-600">8 detik</span>. Kapan mereka berkedip bersamaan?</p>
+                
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="flex-1">
+                        <div class="bg-gradient-to-b from-slate-800 to-slate-900 rounded-xl p-8 relative">
+                            <!-- Night sky -->
+                            <div class="absolute top-4 left-4 w-1 h-1 bg-white rounded-full opacity-50"></div>
+                            <div class="absolute top-8 right-12 w-1 h-1 bg-white rounded-full opacity-30"></div>
+                            <div class="absolute top-16 left-20 w-1 h-1 bg-white rounded-full opacity-40"></div>
+                            
+                            <div class="flex justify-around items-end h-64 mb-4">
+                                <!-- Lamp A -->
+                                <div class="flex flex-col items-center">
+                                    <div id="lampA" class="lamp off w-24 h-24 rounded-full mb-2"></div>
+                                    <div class="w-2 h-32 bg-gray-700"></div>
+                                    <p class="text-blue-400 font-bold mt-2">Lampu A</p>
+                                    <p class="text-blue-300 text-sm">setiap 6 detik</p>
+                                </div>
+                                <!-- Lamp B -->
+                                <div class="flex flex-col items-center">
+                                    <div id="lampB" class="lamp off w-24 h-24 rounded-full mb-2"></div>
+                                    <div class="w-2 h-32 bg-gray-700"></div>
+                                    <p class="text-red-400 font-bold mt-2">Lampu B</p>
+                                    <p class="text-red-300 text-sm">setiap 8 detik</p>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center text-white">
+                                <p class="text-sm opacity-70">Waktu saat ini:</p>
+                                <p id="timeDisplay" class="serif text-4xl font-bold text-yellow-300">0 detik</p>
+                                <p id="syncStatus" class="mt-2 text-sm text-gray-400">Menunggu sinkronisasi...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3 mt-4">
+                            <button id="startLampBtn" class="flex-1 bg-gradient-to-r from-yellow-500 to-amber-600 text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                ▶ Mulai
+                            </button>
+                            <button id="pauseLampBtn" class="flex-1 bg-gray-600 text-white py-3 rounded-lg font-semibold hover:bg-gray-700 transition">
+                                ⏸ Jeda
+                            </button>
+                            <button id="resetLampBtn" class="flex-1 bg-gray-800 text-white py-3 rounded-lg font-semibold hover:bg-gray-900 transition">
+                                ⟲ Reset
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:w-96">
+                        <div class="parchment p-6 rounded-lg">
+                            <h4 class="serif text-xl font-bold text-gray-900 mb-3">💡 Apa yang Terjadi?</h4>
+                            <p class="text-gray-700 text-sm leading-relaxed mb-3">
+                                Kedua lampu akan berkedip bersamaan pada detik ke-<span class="font-bold text-amber-700">24</span> — 
+                                itulah <strong>KPK(6, 8)</strong>.
+                            </p>
+                            <div class="bg-white/60 rounded p-3 mb-3">
+                                <p class="text-xs font-semibold text-gray-700 mb-2">Kelipatan 6:</p>
+                                <p class="text-sm text-blue-700">6, 12, 18, <span class="font-bold bg-blue-200 px-1">24</span>, 30, 36, 42, <span class="font-bold bg-blue-200 px-1">48</span>...</p>
+                                <p class="text-xs font-semibold text-gray-700 mt-3 mb-2">Kelipatan 8:</p>
+                                <p class="text-sm text-red-700">8, 16, <span class="font-bold bg-red-200 px-1">24</span>, 32, 40, <span class="font-bold bg-red-200 px-1">48</span>...</p>
+                            </div>
+                            <p class="text-xs text-gray-600 italic">
+                                KPK adalah <strong>kelipatan terkecil yang sama</strong> — 
+                                "pertemuan pertama" dari dua ritme yang berbeda.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multiples Bar Visualization -->
+            <div class="bg-white rounded-2xl shadow-2xl p-8">
+                <h3 class="serif text-2xl font-bold text-gray-900 mb-6 text-center">Visualisasi Kelipatan & KPK</h3>
+                <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-4 mb-4">
+                    <canvas id="multiplesCanvas" width="800" height="300" class="w-full bg-white rounded"></canvas>
+                </div>
+                <div class="grid md:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Bilangan A</label>
+                        <input type="number" id="multA" value="6" min="1" max="20" 
+                               class="w-full px-4 py-3 border-2 border-purple-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Bilangan B</label>
+                        <input type="number" id="multB" value="8" min="1" max="20" 
+                               class="w-full px-4 py-3 border-2 border-pink-200 rounded-lg focus:border-pink-500 focus:outline-none">
+                    </div>
+                    <button id="multBtn" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                        Tampilkan Kelipatan
+                    </button>
+                </div>
+                <div id="multResult" class="mt-4 parchment p-4 rounded-lg">
+                    <p class="text-sm text-gray-700">Atur bilangan dan klik "Tampilkan Kelipatan" untuk melihat titik pertemuan (KPK).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: The Elegant Connection -->
+    <section class="py-20 px-6 bg-gradient-to-b from-[#faf7f2] to-[#f0e8d5]">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-sm tracking-[0.3em] text-amber-700 uppercase mb-4">Bagian V</p>
+                <h2 class="serif text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Hubungan <span class="italic text-amber-700">Elegan</span> FPB & KPK
+                </h2>
+                <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                    Ada sebuah identitas yang menghubungkan FPB dan KPK — 
+                    sebuah kesetaraan yang membuat kita tidak perlu lagi mencari KPK dari nol.
+                </p>
+            </div>
+
+            <!-- Formula Display -->
+            <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 mb-8 text-center shadow-2xl">
+                <p class="text-amber-400 text-sm tracking-widest mb-4">IDENTITAS FUNDAMENTAL</p>
+                <p class="serif text-4xl md:text-5xl font-bold text-white mb-2">
+                    a × b = <span class="text-amber-400">FPB</span>(a,b) × <span class="text-blue-400">KPK</span>(a,b)
+                </p>
+                <p class="text-gray-400 mt-4 text-lg">atau equivalen:</p>
+                <p class="serif text-2xl text-white mt-2">
+                    <span class="text-blue-400">KPK</span>(a,b) = (a × b) ÷ <span class="text-amber-400">FPB</span>(a,b)
+                </p>
+            </div>
+
+            <!-- Visual Proof -->
+            <div class="bg-white rounded-2xl shadow-2xl p-8">
+                <h3 class="serif text-2xl font-bold text-gray-900 mb-6 text-center">
+                    Bukti Geometris: Persegi Panjang a × b
+                </h3>
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <div class="flex-1">
+                        <div class="bg-gradient-to-br from-green-50 to-teal-50 rounded-lg p-4">
+                            <canvas id="relationCanvas" width="600" height="400" class="w-full bg-white rounded"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:w-96 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Bilangan a</label>
+                            <input type="number" id="relA" value="48" min="1" max="100" 
+                                   class="w-full px-4 py-3 border-2 border-green-200 rounded-lg focus:border-green-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Bilangan b</label>
+                            <input type="number" id="relB" value="18" min="1" max="100" 
+                                   class="w-full px-4 py-3 border-2 border-green-200 rounded-lg focus:border-green-500 focus:outline-none">
+                        </div>
+                        <button id="relBtn" class="w-full bg-gradient-to-r from-green-600 to-teal-600 text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                            Visualisasikan Hubungan
+                        </button>
+                        <div id="relResult" class="parchment p-4 rounded-lg">
+                            <p class="text-sm text-gray-700">Atur bilangan dan klik tombol untuk melihat bagaimana FPB dan KPK membagi persegi panjang a × b.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Worked Example -->
+            <div class="mt-8 bg-white rounded-2xl shadow-xl p-8">
+                <h3 class="serif text-2xl font-bold text-gray-900 mb-6 text-center">Contoh Lengkap: KPK(48, 18)</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-5 rounded">
+                        <h4 class="font-bold text-amber-800 mb-2">Langkah 1: Cari FPB dengan Euclid</h4>
+                        <div class="space-y-1 text-sm text-gray-700 font-mono">
+                            <p>48 = 2 × 18 + 12</p>
+                            <p>18 = 1 × 12 + 6</p>
+                            <p>12 = 2 × 6 + 0 ✓</p>
+                            <p class="font-bold text-amber-700 mt-2">FPB(48, 18) = 6</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-5 rounded">
+                        <h4 class="font-bold text-blue-800 mb-2">Langkah 2: Hitung KPK</h4>
+                        <div class="space-y-1 text-sm text-gray-700 font-mono">
+                            <p>KPK = (48 × 18) ÷ 6</p>
+                            <p>KPK = 864 ÷ 6</p>
+                            <p class="font-bold text-blue-700 mt-2">KPK(48, 18) = 144</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 bg-gradient-to-r from-green-50 to-teal-50 border-l-4 border-green-500 p-5 rounded">
+                    <h4 class="font-bold text-green-800 mb-2">✓ Verifikasi</h4>
+                    <p class="text-sm text-gray-700">
+                        144 ÷ 48 = <strong>3</strong> (144 adalah kelipatan 48) ✓<br>
+                        144 ÷ 18 = <strong>8</strong> (144 adalah kelipatan 18) ✓<br>
+                        <span class="italic">Tidak ada kelipatan persekutuan yang lebih kecil dari 144.</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Why It Still Matters -->
+    <section class="py-20 px-6 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-sm tracking-[0.3em] text-amber-400 uppercase mb-4">Bagian VI</p>
+                <h2 class="serif text-4xl md:text-5xl font-bold mb-4">
+                    Mengapa Masih Dipakai<br>
+                    <span class="italic text-amber-400">Setelah ±23 Abad?</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:bg-white/10 transition">
+                    <div class="text-5xl mb-4">⚡</div>
+                    <h3 class="serif text-xl font-bold mb-3 text-amber-400">Efisiensi Logaritmik</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Kompleksitas O(log min(a,b)). Bahkan untuk bilangan dengan ratusan digit, 
+                        Euclid selesai dalam hitungan milidetik. Pohon faktor? Tidak mungkin.
+                    </p>
+                </div>
+                <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:bg-white/10 transition">
+                    <div class="text-5xl mb-4">🔐</div>
+                    <h3 class="serif text-xl font-bold mb-3 text-amber-400">Fondasi Kriptografi RSA</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Algoritma Euclid diperluas (Extended Euclidean) adalah jantung dari RSA — 
+                        algoritma yang mengamankan transaksi bank, email, dan internet Anda setiap detik.
+                    </p>
+                </div>
+                <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:bg-white/10 transition">
+                    <div class="text-5xl mb-4">🎨</div>
+                    <h3 class="serif text-xl font-bold mb-3 text-amber-400">Jembatan Aljabar-Geometri</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Euclid menunjukkan bahwa FPB adalah ubin, KPK adalah ritme, 
+                        dan identitas a×b = FPB×KPK adalah keindahan yang menyatukan keduanya.
+                    </p>
+                </div>
+            </div>
+
+            <div class="parchment rounded-xl p-8 text-gray-800 max-w-4xl mx-auto">
+                <p class="serif text-xl italic text-center leading-relaxed">
+                    "Euclid tidak hanya menemukan algoritma — ia menemukan <strong>cara berpikir</strong>. 
+                    Cara melihat angka sebagai bentuk, FPB sebagai ubin, KPK sebagai ritme, 
+                    dan kesederhanaan sebagai keindahan tertinggi."
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#2a1f14] text-amber-100 py-10 px-6">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="meander-border w-32 mx-auto mb-6 opacity-50"></div>
+            <p class="serif text-xl mb-2">Kelompok 10 — Sejarah Matematika</p>
+            <p class="text-sm text-amber-200/70 mb-4">Kurnia Fazry Al Farizy & Rahmat Yoga Pratama</p>
+            <p class="text-xs text-amber-200/50 tracking-widest">ALEXANDRIA • 300 SM — 2026</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== EUCLID VISUALIZATION ====================
+        const euclidCanvas = document.getElementById('euclidCanvas');
+        const ectx = euclidCanvas.getContext('2d');
+        let currentA = 48, currentB = 18;
+        let steps = [];
+        let currentStep = -1;
+
+        const stepColors = [
+            '#d4a85a', '#c17b4a', '#a0522d', '#8b4513', 
+            '#cd853f', '#daa520', '#b8860b', '#8b6914'
+        ];
+
+        function computeEuclidSteps(a, b) {
+            if (a < b) [a, b] = [b, a];
+            const result = [];
+            let rect = { x: 0, y: 0, w: a, h: b, horizontal: true };
+            
+            while (b !== 0) {
+                const q = Math.floor(a / b);
+                const r = a % b;
+                const squares = [];
+                
+                if (rect.horizontal) {
+                    for (let i = 0; i < q; i++) {
+                        squares.push({ x: rect.x + i * b, y: rect.y, size: b });
+                    }
+                    rect = { x: rect.x + q * b, y: rect.y, w: r, h: b, horizontal: false };
+                } else {
+                    for (let i = 0; i < q; i++) {
+                        squares.push({ x: rect.x, y: rect.y + i * b, size: b });
+                    }
+                    rect = { x: rect.x, y: rect.y + q * b, w: b, h: r, horizontal: true };
+                }
+                
+                result.push({
+                    a, b, q, r, squares,
+                    equation: `${a} = ${q} × ${b} + ${r}`,
+                    description: `Potong ${q} persegi ${b}×${b}${r === 0 ? ' — SISA NOL!' : `, sisa ${r === 0 ? b : (rect.horizontal ? r + '×' + b : b + '×' + r)}`}`
+                });
+                a = b; b = r;
+            }
+            return result;
+        }
+
+        function drawEuclid() {
+            const W = euclidCanvas.width, H = euclidCanvas.height;
+            ectx.clearRect(0, 0, W, H);
+            ectx.fillStyle = '#fefbf3';
+            ectx.fillRect(0, 0, W, H);
+            
+            const origA = Math.max(currentA, currentB);
+            const origB = Math.min(currentA, currentB);
+            const scale = Math.min((W - 80) / origA, (H - 80) / origB);
+            const offsetX = (W - origA * scale) / 2;
+            const offsetY = (H - origB * scale) / 2;
+            
+            ectx.strokeStyle = '#2a1f14';
+            ectx.lineWidth = 3;
+            ectx.strokeRect(offsetX, offsetY, origA * scale, origB * scale);
+            
+            ectx.fillStyle = '#2a1f14';
+            ectx.font = 'bold 14px Inter';
+            ectx.textAlign = 'center';
+            ectx.fillText(origA, offsetX + (origA * scale) / 2, offsetY - 10);
+            ectx.save();
+            ectx.translate(offsetX - 15, offsetY + (origB * scale) / 2);
+            ectx.rotate(-Math.PI / 2);
+            ectx.fillText(origB, 0, 0);
+            ectx.restore();
+            
+            for (let i = 0; i <= currentStep && i < steps.length; i++) {
+                const step = steps[i];
+                const color = stepColors[i % stepColors.length];
+                step.squares.forEach(sq => {
+                    const x = offsetX + sq.x * scale;
+                    const y = offsetY + sq.y * scale;
+                    const size = sq.size * scale;
+                    ectx.fillStyle = color;
+                    ectx.fillRect(x, y, size, size);
+                    ectx.strokeStyle = '#fff';
+                    ectx.lineWidth = 2;
+                    ectx.strokeRect(x, y, size, size);
+                    if (size > 40) {
+                        ectx.fillStyle = 'rgba(255,255,255,0.9)';
+                        ectx.font = 'bold 12px Inter';
+                        ectx.textAlign = 'center';
+                        ectx.fillText(`${sq.size}×${sq.size}`, x + size/2, y + size/2 + 4);
+                    }
+                });
+            }
+            
+            if (currentStep === steps.length - 1) {
+                const gcd = steps[steps.length - 1].b;
+                ectx.fillStyle = '#059669';
+                ectx.font = 'bold 18px Playfair Display';
+                ectx.textAlign = 'center';
+                ectx.fillText(`FPB(${currentA}, ${currentB}) = ${gcd}`, W / 2, H - 20);
+            }
+        }
+
+        function updateStepsDisplay() {
+            const container = document.getElementById('stepsContainer');
+            let html = '';
+            for (let i = 0; i <= currentStep && i < steps.length; i++) {
+                const step = steps[i];
+                const color = stepColors[i % stepColors.length];
+                const isActive = i === currentStep;
+                html += `
+                    <div class="step-card ${isActive ? 'active' : ''} p-4 rounded-lg border-l-4" style="background: ${color}20; border-color: ${color}">
+                        <span class="text-xs font-bold text-gray-500">LANGKAH ${i+1}</span>
+                        <p class="serif text-lg font-bold text-gray-900">${step.equation}</p>
+                        <p class="text-sm text-gray-600 mt-1">${step.description}</p>
+                    </div>
+                `;
+            }
+            if (currentStep === -1) {
+                html = `<div class="step-card parchment p-4 rounded-lg">
+                    <p class="text-gray-600 text-sm">Klik "Langkah Berikutnya" untuk memulai proses Euclid pada persegi panjang <strong>${currentA} × ${currentB}</strong>.</p>
+                </div>`;
+            }
+            if (currentStep === steps.length - 1) {
+                const gcd = steps[steps.length - 1].b;
+                html += `
+                    <div class="bg-green-100 border-l-4 border-green-600 p-4 rounded-lg mt-4">
+                        <p class="serif text-xl font-bold text-green-800">✦ FPB(${currentA}, ${currentB}) = ${gcd}</p>
+                        <p class="text-sm text-green-700 mt-1">Persegi ${gcd}×${gcd} adalah ubin terbesar yang menutupi persegi panjang ${currentA}×${currentB} tanpa sisa.</p>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function initEuclid(a, b) {
+            currentA = a; currentB = b;
+            steps = computeEuclidSteps(a, b);
+            currentStep = -1;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = false;
+            drawEuclid();
+            updateStepsDisplay();
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                document.getElementById('prevBtn').disabled = false;
+                if (currentStep === steps.length - 1) document.getElementById('nextBtn').disabled = true;
+                drawEuclid(); updateStepsDisplay();
+            }
+        });
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentStep > -1) {
+                currentStep--;
+                document.getElementById('nextBtn').disabled = false;
+                if (currentStep === -1) document.getElementById('prevBtn').disabled = true;
+                drawEuclid(); updateStepsDisplay();
+            }
+        });
+        document.getElementById('resetBtn').addEventListener('click', () => initEuclid(currentA, currentB));
+        document.getElementById('customBtn').addEventListener('click', () => {
+            const a = parseInt(document.getElementById('customA').value) || 48;
+            const b = parseInt(document.getElementById('customB').value) || 18;
+            initEuclid(a, b);
+        });
+
+        // ==================== TILING VISUALIZATION ====================
+        const tilingCanvas = document.getElementById('tilingCanvas');
+        const tctx = tilingCanvas.getContext('2d');
+
+        function gcd(a, b) {
+            while (b !== 0) { [a, b] = [b, a % b]; }
+            return a;
+        }
+
+        function drawTiling() {
+            const tileW = parseInt(document.getElementById('tileW').value);
+            const tileH = parseInt(document.getElementById('tileH').value);
+            const floorW = parseInt(document.getElementById('floorW').value);
+            const floorH = parseInt(document.getElementById('floorH').value);
+            const W = tilingCanvas.width, H = tilingCanvas.height;
+            tctx.clearRect(0, 0, W, H);
+            tctx.fillStyle = '#f0f7ff';
+            tctx.fillRect(0, 0, W, H);
+            
+            const g = gcd(tileW, tileH);
+            const tilesFitX = floorW % tileW === 0;
+            const tilesFitY = floorH % tileH === 0;
+            const perfectTile = tilesFitX && tilesFitY;
+            
+            const scale = Math.min((W - 80) / floorW, (H - 80) / floorH);
+            const offsetX = (W - floorW * scale) / 2;
+            const offsetY = (H - floorH * scale) / 2;
+            
+            tctx.fillStyle = '#e5e7eb';
+            tctx.fillRect(offsetX, offsetY, floorW * scale, floorH * scale);
+            tctx.strokeStyle = '#1e3a8a';
+            tctx.lineWidth = 3;
+            tctx.strokeRect(offsetX, offsetY, floorW * scale, floorH * scale);
+            
+            tctx.fillStyle = '#1e3a8a';
+            tctx.font = 'bold 14px Inter';
+            tctx.textAlign = 'center';
+            tctx.fillText(floorW, offsetX + (floorW * scale) / 2, offsetY - 10);
+            tctx.save();
+            tctx.translate(offsetX - 15, offsetY + (floorH * scale) / 2);
+            tctx.rotate(-Math.PI / 2);
+            tctx.fillText(floorH, 0, 0);
+            tctx.restore();
+            
+            if (perfectTile) {
+                const tilesX = floorW / tileW, tilesY = floorH / tileH;
+                for (let i = 0; i < tilesX; i++) {
+                    for (let j = 0; j < tilesY; j++) {
+                        const x = offsetX + i * tileW * scale;
+                        const y = offsetY + j * tileH * scale;
+                        const hue = ((i * 40 + j * 60) % 360);
+                        tctx.fillStyle = `hsl(${hue}, 60%, 65%)`;
+                        tctx.fillRect(x, y, tileW * scale, tileH * scale);
+                        tctx.strokeStyle = '#fff';
+                        tctx.lineWidth = 2;
+                        tctx.strokeRect(x, y, tileW * scale, tileH * scale);
+                        if (tileW * scale > 35 && tileH * scale > 25) {
+                            tctx.fillStyle = 'rgba(255,255,255,0.9)';
+                            tctx.font = 'bold 11px Inter';
+                            tctx.textAlign = 'center';
+                            tctx.fillText(`${tileW}×${tileH}`, x + tileW*scale/2, y + tileH*scale/2 + 4);
+                        }
+                    }
+                }
+            } else {
+                tctx.strokeStyle = '#dc2626';
+                tctx.lineWidth = 4;
+                tctx.beginPath();
+                const pad = 30;
+                tctx.moveTo(offsetX + pad, offsetY + pad);
+                tctx.lineTo(offsetX + floorW * scale - pad, offsetY + floorH * scale - pad);
+                tctx.moveTo(offsetX + floorW * scale - pad, offsetY + pad);
+                tctx.lineTo(offsetX + pad, offsetY + floorH * scale - pad);
+                tctx.stroke();
+                tctx.fillStyle = '#dc2626';
+                tctx.font = 'bold 16px Inter';
+                tctx.textAlign = 'center';
+                tctx.fillText('TIDAK DAPAT DIPASANG', offsetX + floorW*scale/2, offsetY + floorH*scale/2 - 10);
+                tctx.font = '12px Inter';
+                tctx.fillText(`FPB(${tileW}, ${tileH}) = ${g} tidak membagi salah satu dimensi`, offsetX + floorW*scale/2, offsetY + floorH*scale/2 + 10);
+            }
+            
+            const resultDiv = document.getElementById('tileResult');
+            if (perfectTile) {
+                resultDiv.innerHTML = `
+                    <p class="text-sm"><strong class="text-green-700">✓ DAPAT DIPASANG</strong></p>
+                    <p class="text-xs text-gray-600 mt-1">Ubin ${tileW}×${tileH} menutupi lantai ${floorW}×${floorH} dengan ${(floorW/tileW)*(floorH/tileH)} ubin.</p>
+                    <p class="text-xs text-gray-600 mt-1">FPB(${tileW}, ${tileH}) = ${g}, dan ${g} membagi ${floorW} dan ${floorH}.</p>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <p class="text-sm"><strong class="text-red-700">✗ TIDAK DAPAT DIPASANG</strong></p>
+                    <p class="text-xs text-gray-600 mt-1">FPB(${tileW}, ${tileH}) = ${g}, tetapi ${g} tidak membagi salah satu dimensi lantai.</p>
+                `;
+            }
+        }
+
+        document.getElementById('tileBtn').addEventListener('click', drawTiling);
+        ['tileW', 'tileH', 'floorW', 'floorH'].forEach(id => {
+            document.getElementById(id).addEventListener('change', drawTiling);
+        });
+
+        // ==================== LAMP BLINKING VISUALIZATION ====================
+        let lampInterval = null;
+        let lampTime = 0;
+        const lampA = document.getElementById('lampA');
+        const lampB = document.getElementById('lampB');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const syncStatus = document.getElementById('syncStatus');
+        const PERIOD_A = 6, PERIOD_B = 8;
+
+        function updateLamps() {
+            lampTime++;
+            timeDisplay.textContent = `${lampTime} detik`;
+            
+            const aOn = lampTime % PERIOD_A === 0;
+            const bOn = lampTime % PERIOD_B === 0;
+            
+            lampA.className = `lamp ${aOn ? 'on' : 'off'} w-24 h-24 rounded-full mb-2`;
+            lampB.className = `lamp ${bOn ? 'on' : 'off'} w-24 h-24 rounded-full mb-2`;
+            
+            if (aOn && bOn) {
+                syncStatus.textContent = `✨ KEDUA LAMPU BERKEDIP BERSAMAAN! (KPK = ${lampTime})`;
+                syncStatus.className = 'mt-2 text-sm font-bold text-yellow-300';
+            } else if (aOn) {
+                syncStatus.textContent = '💡 Lampu A berkedip';
+                syncStatus.className = 'mt-2 text-sm text-blue-300';
+            } else if (bOn) {
+                syncStatus.textContent = '💡 Lampu B berkedip';
+                syncStatus.className = 'mt-2 text-sm text-red-300';
+            } else {
+                syncStatus.textContent = 'Menunggu...';
+                syncStatus.className = 'mt-2 text-sm text-gray-400';
+            }
+            
+            const lcm = (PERIOD_A * PERIOD_B) / gcd(PERIOD_A, PERIOD_B);
+            if (lampTime >= lcm * 2) {
+                clearInterval(lampInterval);
+                lampInterval = null;
+            }
+        }
+
+        document.getElementById('startLampBtn').addEventListener('click', () => {
+            if (lampInterval) return;
+            lampInterval = setInterval(updateLamps, 500);
+        });
+        document.getElementById('pauseLampBtn').addEventListener('click', () => {
+            if (lampInterval) {
+                clearInterval(lampInterval);
+                lampInterval = null;
+            }
+        });
+        document.getElementById('resetLampBtn').addEventListener('click', () => {
+            clearInterval(lampInterval);
+            lampInterval = null;
+            lampTime = 0;
+            timeDisplay.textContent = '0 detik';
+            lampA.className = 'lamp off w-24 h-24 rounded-full mb-2';
+            lampB.className = 'lamp off w-24 h-24 rounded-full mb-2';
+            syncStatus.textContent = 'Menunggu sinkronisasi...';
+            syncStatus.className = 'mt-2 text-sm text-gray-400';
+        });
+
+        // ==================== MULTIPLES VISUALIZATION ====================
+        const multCanvas = document.getElementById('multiplesCanvas');
+        const mctx = multCanvas.getContext('2d');
+
+        function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+        function drawMultiples() {
+            const a = parseInt(document.getElementById('multA').value);
+            const b = parseInt(document.getElementById('multB').value);
+            const W = multCanvas.width, H = multCanvas.height;
+            mctx.clearRect(0, 0, W, H);
+            mctx.fillStyle = '#fefbff';
+            mctx.fillRect(0, 0, W, H);
+            
+            const lcmVal = lcm(a, b);
+            const maxVal = lcmVal * 2;
+            const padding = 60;
+            const barWidth = W - padding * 2;
+            const unitWidth = barWidth / maxVal;
+            
+            // Bar A
+            const yA = 80, yB = 180;
+            mctx.fillStyle = '#3b82f6';
+            mctx.fillRect(padding, yA - 3, barWidth, 6);
+            mctx.fillStyle = '#1e40af';
+            mctx.font = 'bold 14px Inter';
+            mctx.textAlign = 'right';
+            mctx.fillText(`Kelipatan ${a}:`, padding - 10, yA + 5);
+            
+            // Bar B
+            mctx.fillStyle = '#ec4899';
+            mctx.fillRect(padding, yB - 3, barWidth, 6);
+            mctx.fillStyle = '#9d174d';
+            mctx.fillText(`Kelipatan ${b}:`, padding - 10, yB + 5);
+            
+            // Draw multiples of A
+            for (let i = 1; i * a <= maxVal; i++) {
+                const x = padding + i * a * unitWidth;
+                const isLcm = (i * a === lcmVal);
+                mctx.beginPath();
+                mctx.arc(x, yA, isLcm ? 12 : 8, 0, Math.PI * 2);
+                mctx.fillStyle = isLcm ? '#fbbf24' : '#3b82f6';
+                mctx.fill();
+                mctx.strokeStyle = '#fff';
+                mctx.lineWidth = 2;
+                mctx.stroke();
+                
+                mctx.fillStyle = '#1e40af';
+                mctx.font = `${isLcm ? 'bold ' : ''}11px Inter`;
+                mctx.textAlign = 'center';
+                mctx.fillText(i * a, x, yA - 18);
+            }
+            
+            // Draw multiples of B
+            for (let i = 1; i * b <= maxVal; i++) {
+                const x = padding + i * b * unitWidth;
+                const isLcm = (i * b === lcmVal);
+                mctx.beginPath();
+                mctx.arc(x, yB, isLcm ? 12 : 8, 0, Math.PI * 2);
+                mctx.fillStyle = isLcm ? '#fbbf24' : '#ec4899';
+                mctx.fill();
+                mctx.strokeStyle = '#fff';
+                mctx.lineWidth = 2;
+                mctx.stroke();
+                
+                mctx.fillStyle = '#9d174d';
+                mctx.font = `${isLcm ? 'bold ' : ''}11px Inter`;
+                mctx.textAlign = 'center';
+                mctx.fillText(i * b, x, yB + 28);
+            }
+            
+            // Draw vertical line at LCM
+            const lcmX = padding + lcmVal * unitWidth;
+            mctx.strokeStyle = '#f59e0b';
+            mctx.lineWidth = 2;
+            mctx.setLineDash([5, 5]);
+            mctx.beginPath();
+            mctx.moveTo(lcmX, 30);
+            mctx.lineTo(lcmX, H - 30);
+            mctx.stroke();
+            mctx.setLineDash([]);
+            
+            // LCM label
+            mctx.fillStyle = '#f59e0b';
+            mctx.font = 'bold 16px Playfair Display';
+            mctx.textAlign = 'center';
+            mctx.fillText(`KPK(${a}, ${b}) = ${lcmVal}`, lcmX, H - 10);
+            
+            // Result
+            document.getElementById('multResult').innerHTML = `
+                <p class="text-sm"><strong class="text-amber-700">KPK(${a}, ${b}) = ${lcmVal}</strong></p>
+                <p class="text-xs text-gray-600 mt-1">Titik kuning adalah pertemuan pertama kedua kelipatan — inilah KPK.</p>
+                <p class="text-xs text-gray-600">FPB(${a}, ${b}) = ${gcd(a, b)} • Verifikasi: ${a} × ${b} = ${a*b} = ${gcd(a,b)} × ${lcmVal} ✓</p>
+            `;
+        }
+
+        document.getElementById('multBtn').addEventListener('click', drawMultiples);
+        ['multA', 'multB'].forEach(id => {
+            document.getElementById(id).addEventListener('change', drawMultiples);
+        });
+
+        // ==================== RELATION VISUALIZATION ====================
+        const relCanvas = document.getElementById('relationCanvas');
+        const rctx = relCanvas.getContext('2d');
+
+        function drawRelation() {
+            const a = parseInt(document.getElementById('relA').value);
+            const b = parseInt(document.getElementById('relB').value);
+            const W = relCanvas.width, H = relCanvas.height;
+            rctx.clearRect(0, 0, W, H);
+            rctx.fillStyle = '#f0fdf4';
+            rctx.fillRect(0, 0, W, H);
+            
+            const g = gcd(a, b);
+            const l = lcm(a, b);
+            
+            // Visualize: rectangle a × b divided into FPB × KPK grid
+            // Actually: a = (a/g) × g, b = (b/g) × g
+            // So a × b = (a/g) × (b/g) × g² 
+            // And KPK = (a/g) × (b/g) × g = (a × b) / g
+            
+            // Let's draw the a × b rectangle divided by FPB grid
+            const scale = Math.min((W - 100) / a, (H - 100) / b);
+            const offsetX = (W - a * scale) / 2;
+            const offsetY = (H - b * scale) / 2;
+            
+            // Fill with FPB-sized squares
+            const colsA = a / g;
+            const rowsB = b / g;
+            
+            // Draw FPB grid
+            for (let i = 0; i < colsA; i++) {
+                for (let j = 0; j < rowsB; j++) {
+                    const x = offsetX + i * g * scale;
+                    const y = offsetY + j * g * scale;
+                    const size = g * scale;
+                    
+                    const hue = (i * 30 + j * 60) % 360;
+                    rctx.fillStyle = `hsl(${hue}, 50%, 75%)`;
+                    rctx.fillRect(x, y, size, size);
+                    rctx.strokeStyle = '#fff';
+                    rctx.lineWidth = 2;
+                    rctx.strokeRect(x, y, size, size);
+                    
+                    if (size > 35) {
+                        rctx.fillStyle = 'rgba(0,0,0,0.5)';
+                        rctx.font = 'bold 10px Inter';
+                        rctx.textAlign = 'center';
+                        rctx.fillText(`${g}×${g}`, x + size/2, y + size/2 + 3);
+                    }
+                }
+            }
+            
+            // Outline a × b
+            rctx.strokeStyle = '#065f46';
+            rctx.lineWidth = 4;
+            rctx.strokeRect(offsetX, offsetY, a * scale, b * scale);
+            
+            // Labels
+            rctx.fillStyle = '#065f46';
+            rctx.font = 'bold 16px Inter';
+            rctx.textAlign = 'center';
+            rctx.fillText(`a = ${a}`, offsetX + (a * scale) / 2, offsetY - 15);
+            rctx.save();
+            rctx.translate(offsetX - 20, offsetY + (b * scale) / 2);
+            rctx.rotate(-Math.PI / 2);
+            rctx.fillText(`b = ${b}`, 0, 0);
+            rctx.restore();
+            
+            // Show FPB indicator
+            rctx.fillStyle = '#d97706';
+            rctx.font = 'bold 14px Playfair Display';
+            rctx.textAlign = 'left';
+            rctx.fillText(`Ubin FPB = ${g}×${g}`, 20, H - 40);
+            rctx.fillStyle = '#0891b2';
+            rctx.fillText(`Total ubin = ${colsA} × ${rowsB} = ${colsA * rowsB}`, 20, H - 20);
+            
+            // Result
+            document.getElementById('relResult').innerHTML = `
+                <div class="space-y-2 text-sm">
+                    <p><strong class="text-amber-700">FPB(${a}, ${b}) = ${g}</strong></p>
+                    <p><strong class="text-cyan-700">KPK(${a}, ${b}) = ${l}</strong></p>
+                    <hr class="my-2">
+                    <p class="text-xs text-gray-700">Persegi panjang ${a} × ${b} dapat dibagi menjadi <strong>${colsA * rowsB}</strong> ubin berukuran ${g} × ${g}.</p>
+                    <p class="text-xs text-gray-700"><strong>Verifikasi:</strong> ${a} × ${b} = ${a*b} = ${g} × ${l} ✓</p>
+                </div>
+            `;
+        }
+
+        document.getElementById('relBtn').addEventListener('click', drawRelation);
+        ['relA', 'relB'].forEach(id => {
+            document.getElementById(id).addEventListener('change', drawRelation);
+        });
+
+        // Initialize all
+        initEuclid(48, 18);
+        drawTiling();
+        drawMultiples();
+        drawRelation();
+    </script>
+</body>
+</html>
